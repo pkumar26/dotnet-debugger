@@ -281,18 +281,32 @@ Get-ChildItem -Path ".\src\NetFrameworkAKS\bin\Release" -Filter "*.pdb" -Recurse
 
 #### 4.3 Configure Symbol Paths (Visual Studio)
 
-1. Open Visual Studio
-2. Go to **Tools** > **Options** > **Debugging** > **Symbols**
-3. Add symbol file locations:
-   - `C:\Projects\dotnet-debugger\src\NetFrameworkAKS\bin\Release`
-4. Check "Microsoft Symbol Servers" (optional)
-5. Specify cache directory: `C:\Symbols`
+**Note**: When your solution is open in Visual Studio, it automatically finds PDB files in your project's output directories. Manual configuration is typically not needed.
+
+**If symbols don't load automatically during debugging:**
+
+1. While debugging, go to **Debug** > **Windows** > **Modules** (Ctrl+Alt+U)
+2. Find `NetFrameworkAKS.dll` in the list
+3. Right-click and select **Load Symbols**
+4. Browse to: `C:\Projects\dotnet-debugger\src\NetFrameworkAKS\bin\Release\NetFrameworkAKS.pdb`
+
+**Optional: Configure symbol cache directory:**
+
+1. Go to **Tools** > **Options** > **Debugging** > **Symbols**
+2. Update "Cache symbols in this directory" to: `C:\Symbols`
+3. Check "Microsoft Symbol Servers" (optional - for framework symbols)
+
+**Advanced**: To add custom symbol locations (rarely needed):
+- Click the folder icon with a plus sign (➕) in the toolbar
+- Browse to: `C:\Projects\dotnet-debugger\src\NetFrameworkAKS\bin\Release`
 
 ---
 
 ## 🔧 Attaching Visual Studio to Windows Containers
 
-### Method 1: Attach to Process via Remote Debugger (Recommended)
+### Method 1: Attach to Process via Remote Debugger ✅ (Recommended - Production Ready)
+
+This is the **proven, reliable method** that works on all Visual Studio 2022 versions for .NET Framework Windows containers.
 
 #### Step 1: Start Port Forwarding
 
@@ -329,18 +343,27 @@ kubectl port-forward -n netframework-debug svc/netframework-app-debug 4024:4024
 4. Visual Studio should break at your breakpoint
 5. Use F10 (Step Over), F11 (Step Into), F5 (Continue) to debug
 
-### Method 2: Using Visual Studio Attach to Kubernetes Process (VS 2022 Preview)
+### Method 2: Using Visual Studio Attach to Kubernetes Process ⚠️ (Experimental - Optional)
 
-⚠️ **Note**: Requires Visual Studio 2022 17.8+ with Kubernetes debugging extensions
+⚠️ **Important**: This feature is **experimental and not widely available** in standard Visual Studio 2022 releases (including 17.14.x). It's primarily designed for .NET Core/Linux containers, not .NET Framework Windows containers.
+
+**Current Status**: 
+- ❌ Not available in most VS 2022 standard editions
+- ⚠️ Only in specific preview builds (17.8-17.10 preview)
+- ⚠️ Not officially documented for Windows containers
+- ✅ Method 1 above is the officially supported approach
+
+**If available in your version** (check **Debug** > **Other Debug Targets**):
 
 1. Open Visual Studio 2022
-2. Ensure Kubernetes extension is installed
-3. Go to **Debug** > **Other Debug Targets** > **Debug Kubernetes Process**
-4. Select your AKS cluster
-5. Select namespace: `netframework-debug`
-6. Select pod starting with `netframework-app-debug`
-7. Select process: `w3wp.exe`
-8. Click **Attach**
+2. Go to **Debug** > **Other Debug Targets** > **Debug Kubernetes Process** or **Debug Containerized Process**
+3. Select your AKS cluster
+4. Select namespace: `netframework-debug`
+5. Select pod starting with `netframework-app-debug`
+6. Select process: `w3wp.exe`
+7. Click **Attach**
+
+**Recommendation**: Use Method 1 for all production debugging scenarios.
 
 ---
 
