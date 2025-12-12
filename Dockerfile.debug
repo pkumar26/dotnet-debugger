@@ -1,0 +1,65 @@
+# escape=`
+
+# Use Windows Server Core with .NET Framework 4.8
+FROM mcr.microsoft.com/dotnet/framework/aspnet:4.8-windowsservercore-ltsc2022
+
+SHELL ["powershell", "-Command", "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue';"]
+
+# Install Chocolatey
+RUN Set-ExecutionPolicy Bypass -Scope Process -Force; `
+    [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; `
+    iex ((New-Object System.Net.WebClient).DownloadString('https://chocolatey.org/install.ps1'))
+
+# Install Visual Studio Remote Debugger 2022
+RUN choco install visualstudio2022-remotetools -y --no-progress
+
+# Create directory for the application
+RUN New-Item -ItemType Directory -Force -Path C:\inetpub\wwwroot\app
+
+# Set working directory
+WORKDIR /inetpub/wwwroot/app
+
+# Copy the published application files
+COPY ./src/NetFrameworkAKS/bin/Release/. .
+
+# Configure IIS
+RUN Import-Module WebAdministration; `
+    Remove-WebSite -Name 'Default Web Site'; `
+    New-WebSite -Name 'NetFrameworkAKS' `
+        -Port 80 `
+        -PhysicalPath 'C:\inetpub\wwwroot\app' `
+        -ApplicationPool 'DefaultAppPool'; `
+    Set-ItemProperty 'IIS:\AppPools\DefaultAppPool' -Name 'processModel.identityType' -Value 'LocalSystem'; `
+    Set-ItemProperty 'IIS:\Sites\NetFrameworkAKS' -Name 'serverAutoStart' -Value 'true'
+
+# Configure Remote Debugger
+RUN New-Item -ItemType Directory -Force -Path C:\RemoteDebugger
+
+# Create startup script that launches both IIS and Remote Debugger
+RUN @' `
+Write-Host \"Starting IIS...\"; `
+Start-Service W3SVC; `
+Write-Host \"Starting Remote Debugger...\"; `
+Start-Process \"C:\\Program Files\\Microsoft Visual Studio 17.0\\Common7\\IDE\\Remote Debugger\\x64\\msvsmon.exe\" -ArgumentList \"/noauth\", \"/anyuser\", \"/silent\", \"/nostatus\", \"/noclrwarn\", \"/nosecuritywarn\", \"/timeout:2147483646\"; `
+Write-Host \"Services started. Container is ready.\"; `
+Write-Host \"Remote Debugger is listening on port 4024\"; `
+Write-Host \"Application is available on port 80\"; `
+while ($true) { Start-Sleep -Seconds 3600 } `
+'@ | Out-File -FilePath C:\start.ps1 -Encoding ASCII
+
+# Expose ports
+# Port 80 for the web application
+# Port 4024 for Visual Studio Remote Debugger
+# Port 4025 for Remote Debugger Discovery
+EXPOSE 80 4024 4025
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 `
+    CMD powershell -command `
+    try { `
+        $response = Invoke-WebRequest -Uri http://localhost/Diagnostics/Health -UseBasicParsing; `
+        if ($response.StatusCode -eq 200) { exit 0 } else { exit 1 } `
+    } catch { exit 1 }
+
+# Start the application and remote debugger
+CMD ["powershell.exe", "-File", "C:\\start.ps1"]

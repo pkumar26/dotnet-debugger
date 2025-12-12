@@ -1,0 +1,107 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: netframework-app-debug
+  namespace: netframework-debug
+  labels:
+    app: netframework-app
+    version: debug
+    tier: frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: netframework-app
+      version: debug
+  template:
+    metadata:
+      labels:
+        app: netframework-app
+        version: debug
+        tier: frontend
+    spec:
+      # CRITICAL: Windows node selector
+      nodeSelector:
+        kubernetes.io/os: windows
+        
+      # Toleration for Windows nodes (if taints are applied)
+      tolerations:
+      - key: "os"
+        operator: "Equal"
+        value: "windows"
+        effect: "NoSchedule"
+        
+      containers:
+      - name: netframework-app
+        image: <YOUR_ACR_NAME>.azurecr.io/netframework-aks:debug
+        imagePullPolicy: Always
+        
+        ports:
+        - name: http
+          containerPort: 80
+          protocol: TCP
+        - name: debug
+          containerPort: 4024
+          protocol: TCP
+        - name: debug-discovery
+          containerPort: 4025
+          protocol: TCP
+          
+        env:
+        - name: APP_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: APP_NAME
+        - name: APP_VERSION
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: APP_VERSION
+        - name: ENVIRONMENT
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: ENVIRONMENT
+        - name: ENABLE_DEBUG
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: ENABLE_DEBUG
+              
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "1000m"
+          limits:
+            memory: "4Gi"
+            cpu: "2000m"
+            
+        livenessProbe:
+          httpGet:
+            path: /Diagnostics/Health
+            port: 80
+            scheme: HTTP
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+          
+        readinessProbe:
+          httpGet:
+            path: /Diagnostics/Health
+            port: 80
+            scheme: HTTP
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+          
+        # Security context for Windows containers
+        securityContext:
+          windowsOptions:
+            runAsUserName: "ContainerAdministrator"
+          
+      # Image pull secrets (if using private ACR)
+      # imagePullSecrets:
+      # - name: acr-secret

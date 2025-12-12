@@ -1,0 +1,65 @@
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="jumbotron">
+        <h1 class="display-4">@ViewBag.Message</h1>
+        <p class="lead">This application demonstrates remote debugging capabilities for .NET Framework apps running in AKS Windows containers.</p>
+        <hr class="my-4">
+        <div class="row">
+            <div class="col-md-6">
+                <h3>Environment Information</h3>
+                <ul class="list-group">
+                    <li class="list-group-item"><strong>Host Name:</strong> @ViewBag.HostName</li>
+                    <li class="list-group-item"><strong>Framework:</strong> .NET Framework @ViewBag.Framework</li>
+                    <li class="list-group-item"><strong>Timestamp:</strong> @ViewBag.Timestamp</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h3>Quick Actions</h3>
+                <div class="list-group">
+                    <a href="@Url.Action("TestBreakpoint", "Home", new { value = "test" })" class="list-group-item list-group-item-action">
+                        Test Breakpoint
+                    </a>
+                    <a href="@Url.Action("Index", "Diagnostics")" class="list-group-item list-group-item-action">
+                        View Diagnostics
+                    </a>
+                    <a href="@Url.Action("Health", "Diagnostics")" class="list-group-item list-group-item-action">
+                        Health Check (JSON)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Remote Debugging</h5>
+                    <p class="card-text">Set breakpoints in your code and attach Visual Studio or VS Code to debug live.</p>
+                    <p class="text-muted small">Port: 4024 (VS Remote Debugger)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">IIS Hosting</h5>
+                    <p class="card-text">Running on IIS within a Windows container, demonstrating realistic production scenarios.</p>
+                    <p class="text-muted small">Application Pool: DefaultAppPool</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">AKS Integration</h5>
+                    <p class="card-text">Deployed on Azure Kubernetes Service with Windows node pools.</p>
+                    <p class="text-muted small">Platform: Windows Server 2022</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

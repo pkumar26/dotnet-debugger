@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: netframework-app-debug
+  namespace: netframework-debug
+  labels:
+    app: netframework-app
+    version: debug
+spec:
+  type: ClusterIP
+  selector:
+    app: netframework-app
+    version: debug
+  ports:
+  - name: http
+    protocol: TCP
+    port: 80
+    targetPort: 80
+  - name: debug
+    protocol: TCP
+    port: 4024
+    targetPort: 4024
+  - name: debug-discovery
+    protocol: TCP
+    port: 4025
+    targetPort: 4025
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: netframework-app-prod
+  namespace: netframework-debug
+  labels:
+    app: netframework-app
+    version: production
+spec:
+  type: LoadBalancer
+  selector:
+    app: netframework-app
+    version: production
+  ports:
+  - name: http
+    protocol: TCP
+    port: 80
+    targetPort: 80

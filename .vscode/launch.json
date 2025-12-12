@@ -1,0 +1,52 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Attach to AKS Container (Remote Debugger)",
+      "type": "coreclr",
+      "request": "attach",
+      "processName": "w3wp.exe",
+      "pipeTransport": {
+        "pipeCwd": "${workspaceFolder}",
+        "pipeProgram": "kubectl",
+        "pipeArgs": [
+          "exec",
+          "-i",
+          "-n",
+          "netframework-debug",
+          "$(kubectl get pod -n netframework-debug -l app=netframework-app,version=debug -o jsonpath='{.items[0].metadata.name}')",
+          "--"
+        ],
+        "debuggerPath": "C:\\Program Files\\Microsoft Visual Studio 17.0\\Common7\\IDE\\Remote Debugger\\x64\\msvsmon.exe",
+        "quoteArgs": false
+      },
+      "justMyCode": false,
+      "symbolOptions": {
+        "searchPaths": [
+          "${workspaceFolder}/src/NetFrameworkAKS/bin/Release"
+        ],
+        "searchMicrosoftSymbolServer": true,
+        "cachePath": "${workspaceFolder}/.symbols"
+      },
+      "sourceFileMap": {
+        "C:\\inetpub\\wwwroot\\app": "${workspaceFolder}/src/NetFrameworkAKS"
+      }
+    },
+    {
+      "name": "Attach to AKS Container (kubectl port-forward)",
+      "type": "coreclr",
+      "request": "attach",
+      "processName": "w3wp.exe",
+      "pipeTransport": {
+        "pipeCwd": "${workspaceFolder}",
+        "pipeProgram": "cmd",
+        "pipeArgs": [
+          "/c",
+          "kubectl port-forward -n netframework-debug svc/netframework-app-debug 4024:4024"
+        ],
+        "quoteArgs": false
+      },
+      "justMyCode": false
+    }
+  ]
+}

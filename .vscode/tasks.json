@@ -1,0 +1,127 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "type": "shell",
+      "command": "msbuild",
+      "args": [
+        "${workspaceFolder}\\NetFrameworkAKS.sln",
+        "/p:Configuration=Release",
+        "/p:Platform=\"Any CPU\"",
+        "/t:Build",
+        "/m"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "clean",
+      "type": "shell",
+      "command": "msbuild",
+      "args": [
+        "${workspaceFolder}\\NetFrameworkAKS.sln",
+        "/t:Clean",
+        "/p:Configuration=Release"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "restore",
+      "type": "shell",
+      "command": "nuget",
+      "args": [
+        "restore",
+        "${workspaceFolder}\\NetFrameworkAKS.sln"
+      ],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "docker-build-debug",
+      "type": "shell",
+      "command": "docker",
+      "args": [
+        "build",
+        "-f",
+        "Dockerfile.debug",
+        "-t",
+        "netframework-aks:debug",
+        "."
+      ],
+      "dependsOn": ["build"],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "docker-build-production",
+      "type": "shell",
+      "command": "docker",
+      "args": [
+        "build",
+        "-f",
+        "Dockerfile.production",
+        "-t",
+        "netframework-aks:production",
+        "."
+      ],
+      "dependsOn": ["build"],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "kubectl-port-forward-debug",
+      "type": "shell",
+      "command": "kubectl",
+      "args": [
+        "port-forward",
+        "-n",
+        "netframework-debug",
+        "svc/netframework-app-debug",
+        "4024:4024",
+        "80:80"
+      ],
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "kubectl-logs-debug",
+      "type": "shell",
+      "command": "kubectl",
+      "args": [
+        "logs",
+        "-n",
+        "netframework-debug",
+        "-l",
+        "app=netframework-app,version=debug",
+        "-f"
+      ],
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    }
+  ]
+}

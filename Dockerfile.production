@@ -1,0 +1,39 @@
+# escape=`
+
+# Use Windows Server Core with .NET Framework 4.8
+FROM mcr.microsoft.com/dotnet/framework/aspnet:4.8-windowsservercore-ltsc2022
+
+SHELL ["powershell", "-Command", "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue';"]
+
+# Create directory for the application
+RUN New-Item -ItemType Directory -Force -Path C:\inetpub\wwwroot\app
+
+# Set working directory
+WORKDIR /inetpub/wwwroot/app
+
+# Copy the published application files
+COPY ./src/NetFrameworkAKS/bin/Release/. .
+
+# Configure IIS
+RUN Import-Module WebAdministration; `
+    Remove-WebSite -Name 'Default Web Site'; `
+    New-WebSite -Name 'NetFrameworkAKS' `
+        -Port 80 `
+        -PhysicalPath 'C:\inetpub\wwwroot\app' `
+        -ApplicationPool 'DefaultAppPool'; `
+    Set-ItemProperty 'IIS:\AppPools\DefaultAppPool' -Name 'processModel.identityType' -Value 'LocalSystem'; `
+    Set-ItemProperty 'IIS:\Sites\NetFrameworkAKS' -Name 'serverAutoStart' -Value 'true'
+
+# Expose port 80 for the web application
+EXPOSE 80
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 `
+    CMD powershell -command `
+    try { `
+        $response = Invoke-WebRequest -Uri http://localhost/Diagnostics/Health -UseBasicParsing; `
+        if ($response.StatusCode -eq 200) { exit 0 } else { exit 1 } `
+    } catch { exit 1 }
+
+# Start IIS
+CMD ["powershell.exe", "-Command", "Start-Service W3SVC; while ($true) { Start-Sleep -Seconds 3600 }"]

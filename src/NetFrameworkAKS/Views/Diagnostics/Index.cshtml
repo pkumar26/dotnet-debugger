@@ -1,0 +1,77 @@
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <h1>System Diagnostics</h1>
+    <p class="lead">Comprehensive system and runtime information for debugging purposes.</p>
+
+    <div class="card mt-4">
+        <div class="card-header">
+            <h3>Environment Information</h3>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <tbody>
+                    <tr><td><strong>Machine Name</strong></td><td>@ViewBag.Diagnostics.MachineName</td></tr>
+                    <tr><td><strong>OS Version</strong></td><td>@ViewBag.Diagnostics.OSVersion</td></tr>
+                    <tr><td><strong>Processor Count</strong></td><td>@ViewBag.Diagnostics.ProcessorCount</td></tr>
+                    <tr><td><strong>CLR Version</strong></td><td>@ViewBag.Diagnostics.CLRVersion</td></tr>
+                    <tr><td><strong>Working Set</strong></td><td>@ViewBag.Diagnostics.WorkingSet</td></tr>
+                    <tr><td><strong>System Directory</strong></td><td>@ViewBag.Diagnostics.SystemDirectory</td></tr>
+                    <tr><td><strong>Current Directory</strong></td><td>@ViewBag.Diagnostics.CurrentDirectory</td></tr>
+                    <tr><td><strong>User Name</strong></td><td>@ViewBag.Diagnostics.UserName</td></tr>
+                    <tr><td><strong>User Domain</strong></td><td>@ViewBag.Diagnostics.UserDomainName</td></tr>
+                    <tr><td><strong>64-bit OS</strong></td><td>@ViewBag.Diagnostics.Is64BitOperatingSystem</td></tr>
+                    <tr><td><strong>64-bit Process</strong></td><td>@ViewBag.Diagnostics.Is64BitProcess</td></tr>
+                    <tr><td><strong>Assembly Location</strong></td><td>@ViewBag.AssemblyLocation</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-header">
+            <h3>Environment Variables</h3>
+        </div>
+        <div class="card-body">
+            <div style="max-height: 400px; overflow-y: auto;">
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr>
+                            <th>Variable</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in ViewBag.EnvironmentVariables)
+                        {
+                            <tr>
+                                <td><code>@item.Key</code></td>
+                                <td><small>@item.Value</small></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-header">
+            <h3>API Endpoints</h3>
+        </div>
+        <div class="card-body">
+            <ul class="list-group">
+                <li class="list-group-item">
+                    <strong>Health Check:</strong> 
+                    <a href="@Url.Action("Health", "Diagnostics")" target="_blank">@Url.Action("Health", "Diagnostics")</a>
+                </li>
+                <li class="list-group-item">
+                    <strong>Memory Stats:</strong> 
+                    <a href="@Url.Action("Memory", "Diagnostics")" target="_blank">@Url.Action("Memory", "Diagnostics")</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>

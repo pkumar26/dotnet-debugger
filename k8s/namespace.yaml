@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: netframework-debug
+  labels:
+    name: netframework-debug
+    purpose: debugging-demo

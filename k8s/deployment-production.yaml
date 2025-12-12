@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: netframework-app-prod
+  namespace: netframework-debug
+  labels:
+    app: netframework-app
+    version: production
+    tier: frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: netframework-app
+      version: production
+  template:
+    metadata:
+      labels:
+        app: netframework-app
+        version: production
+        tier: frontend
+    spec:
+      # CRITICAL: Windows node selector
+      nodeSelector:
+        kubernetes.io/os: windows
+        
+      # Toleration for Windows nodes
+      tolerations:
+      - key: "os"
+        operator: "Equal"
+        value: "windows"
+        effect: "NoSchedule"
+        
+      containers:
+      - name: netframework-app
+        image: <YOUR_ACR_NAME>.azurecr.io/netframework-aks:production
+        imagePullPolicy: Always
+        
+        ports:
+        - name: http
+          containerPort: 80
+          protocol: TCP
+          
+        env:
+        - name: APP_NAME
+          value: "NetFrameworkAKS"
+        - name: APP_VERSION
+          value: "1.0.0"
+        - name: ENVIRONMENT
+          value: "Production"
+              
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "500m"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+            
+        livenessProbe:
+          httpGet:
+            path: /Diagnostics/Health
+            port: 80
+            scheme: HTTP
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+          
+        readinessProbe:
+          httpGet:
+            path: /Diagnostics/Health
+            port: 80
+            scheme: HTTP
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
